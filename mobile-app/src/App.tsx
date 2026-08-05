@@ -1025,12 +1025,25 @@ const LiberationView: React.FC = () => {
   const [admissionStart, setAdmissionStart] = useState('2026-06-01');
   const [admissionEnd, setAdmissionEnd] = useState('2026-12-31');
 
+  const parseFlexibleDateMobile = (d?: string) => {
+    if (!d) return null;
+    const str = String(d).trim().split('T')[0].split(' ')[0];
+    if (!str) return null;
+    const formats = ['YYYY-MM-DD', 'DD/MM/YYYY', 'DD/MM/YY', 'D/M/YYYY', 'YYYY/MM/DD'];
+    for (const f of formats) {
+      const m = dayjs(str, f, true);
+      if (m.isValid()) return m;
+    }
+    const fallback = dayjs(str);
+    return fallback.isValid() ? fallback : null;
+  };
+
   const getMaxAdmissionDate2026Mobile = (data: LiberationData[]): string => {
     let maxDate2026: any = null;
     data.forEach(d => {
       if (d.data_admissao) {
-        const parsed = dayjs(d.data_admissao);
-        if (parsed.isValid() && parsed.year() === 2026) {
+        const parsed = parseFlexibleDateMobile(d.data_admissao);
+        if (parsed && parsed.isValid() && parsed.year() === 2026) {
           if (!maxDate2026 || parsed.isAfter(maxDate2026)) {
             maxDate2026 = parsed;
           }

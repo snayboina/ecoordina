@@ -43,12 +43,14 @@ import {
 
 const parseFlexibleDate = (d?: string) => {
     if (!d) return null;
-    const formats = ['DD/MM/YYYY', 'YYYY-MM-DD', 'DD/MM/YY', 'D/M/YYYY'];
+    const str = String(d).trim().split('T')[0].split(' ')[0];
+    if (!str) return null;
+    const formats = ['YYYY-MM-DD', 'DD/MM/YYYY', 'DD/MM/YY', 'D/M/YYYY', 'YYYY/MM/DD'];
     for (const f of formats) {
-        const m = dayjs(d, f, true);
+        const m = dayjs(str, f, true);
         if (m.isValid()) return m;
     }
-    const fallback = dayjs(d);
+    const fallback = dayjs(str);
     return fallback.isValid() ? fallback : null;
 };
 
