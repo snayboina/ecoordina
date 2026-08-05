@@ -1,8 +1,7 @@
-@import "tailwindcss";
-@import "./components.css";
-
 /* Google Fonts Import */
 @import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;600;700;800&family=Varela+Round&display=swap');
+@import "tailwindcss";
+@import "./components.css";
 
 @theme {
   /* ECOORDINA SMART SaaS - FIORD ELEGANCE THEME */
