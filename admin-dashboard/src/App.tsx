@@ -85,9 +85,24 @@ const App: React.FC = () => {
     const [showPreview, setShowPreview] = useState(false);
     const [selectedCollab, setSelectedCollab] = useState<Collaborator | null>(null);
     const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
-    const [startDate, setStartDate] = useState('2026-01-01');
-    const [endDate, setEndDate] = useState('2026-03-31');
+    const [startDate, setStartDate] = useState('2026-06-01');
+    const [endDate, setEndDate] = useState('2026-12-31');
     const [selectedRole, setSelectedRole] = useState<string | null>(null);
+
+    const getMaxAdmissionDate2026 = (collabs: Collaborator[]): string => {
+        let maxDate2026: dayjs.Dayjs | null = null;
+        collabs.forEach(c => {
+            if (c.admissionDate) {
+                const parsed = parseFlexibleDate(c.admissionDate);
+                if (parsed && parsed.isValid() && parsed.year() === 2026) {
+                    if (!maxDate2026 || parsed.isAfter(maxDate2026)) {
+                        maxDate2026 = parsed;
+                    }
+                }
+            }
+        });
+        return maxDate2026 ? maxDate2026.format('YYYY-MM-DD') : '2026-12-31';
+    };
     const [isSpreadsheetOpen, setIsSpreadsheetOpen] = useState(false);
 
     const SESSION_TIMEOUT = 10 * 60 * 1000; // 10 minutos em ms
@@ -140,6 +155,10 @@ const App: React.FC = () => {
                 if (collabs.length > 0 && collabs[0].updatedAt) {
                     setLastUpdate(dayjs(collabs[0].updatedAt).toDate());
                 }
+
+                // Ajusta data fim de admissão para a última data de 2026 presente na coluna Data Admissão
+                const maxDate2026 = getMaxAdmissionDate2026(collabs);
+                setEndDate(maxDate2026);
             } catch (error) {
                 console.error("Error fetching collaborators:", error);
             }
@@ -647,8 +666,8 @@ const App: React.FC = () => {
                                                 setNameFilter('');
                                                 setRoleFilter('');
                                                 setStatusFilter('TODOS');
-                                                setStartDate('2026-01-01');
-                                                setEndDate('2026-02-28');
+                                                setStartDate('2026-06-01');
+                                                setEndDate(getMaxAdmissionDate2026(collaborators));
                                             }}>
                                                 <X size={16} />
                                                 Limpar Filtros
@@ -895,8 +914,8 @@ const App: React.FC = () => {
                                                 endDate={endDate}
                                                 onSpreadsheetOpen={() => setIsSpreadsheetOpen(true)}
                                                 onClearAll={() => {
-                                                    setStartDate('2026-01-01');
-                                                    setEndDate('2026-02-28');
+                                                    setStartDate('2026-06-01');
+                                                    setEndDate(getMaxAdmissionDate2026(collaborators));
                                                     setSelectedRole(null);
                                                 }}
                                             />
