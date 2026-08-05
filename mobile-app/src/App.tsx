@@ -1022,8 +1022,23 @@ const LiberationView: React.FC = () => {
   const [monthFilter, setMonthFilter] = useState('ALL');
   const [roleFilter, setRoleFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
-  const [admissionStart, setAdmissionStart] = useState('2026-01-01');
-  const [admissionEnd, setAdmissionEnd] = useState('2026-03-31');
+  const [admissionStart, setAdmissionStart] = useState('2026-06-01');
+  const [admissionEnd, setAdmissionEnd] = useState('2026-12-31');
+
+  const getMaxAdmissionDate2026Mobile = (data: LiberationData[]): string => {
+    let maxDate2026: any = null;
+    data.forEach(d => {
+      if (d.data_admissao) {
+        const parsed = dayjs(d.data_admissao);
+        if (parsed.isValid() && parsed.year() === 2026) {
+          if (!maxDate2026 || parsed.isAfter(maxDate2026)) {
+            maxDate2026 = parsed;
+          }
+        }
+      }
+    });
+    return maxDate2026 ? maxDate2026.format('YYYY-MM-DD') : '2026-12-31';
+  };
 
 
 
@@ -1060,6 +1075,8 @@ const LiberationView: React.FC = () => {
       const data = await fetchLiberationData();
       console.log('Dados de liberação atualizados:', data);
       setAllData(data);
+      const maxDate = getMaxAdmissionDate2026Mobile(data);
+      setAdmissionEnd(maxDate);
     } catch (err) {
       console.error('Erro ao carregar dados:', err);
     } finally {
@@ -1076,8 +1093,8 @@ const LiberationView: React.FC = () => {
     setRoleFilter('ALL');
     setMonthFilter('ALL');
     setStatusFilter('ALL');
-    setAdmissionStart('2026-01-01');
-    setAdmissionEnd('2026-03-31');
+    setAdmissionStart('2026-06-01');
+    setAdmissionEnd(getMaxAdmissionDate2026Mobile(allData));
   };
 
   const normalize = (str: string) =>

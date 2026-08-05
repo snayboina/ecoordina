@@ -90,7 +90,7 @@ const App: React.FC = () => {
     const [selectedRole, setSelectedRole] = useState<string | null>(null);
 
     const getMaxAdmissionDate2026 = (collabs: Collaborator[]): string => {
-        let maxDate2026: dayjs.Dayjs | null = null;
+        let maxDate2026: any = null;
         collabs.forEach(c => {
             if (c.admissionDate) {
                 const parsed = parseFlexibleDate(c.admissionDate);
