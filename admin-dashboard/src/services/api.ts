@@ -97,26 +97,21 @@ export const fetchCollaborators = async (): Promise<Collaborator[]> => {
             const rawName = getFieldDefensive(row, ['nome', 'colaborador', 'funcionario', 'name']);
             const chapa = String(getFieldDefensive(row, ['chapa', 'matricula', 'id', 'mat']) || '').trim();
 
-            // Lógica de Status Simplificada (Paridade Total com Mobile/Planilha)
-            // Agora exige OK em RH, SAÚDE, SEGURANÇA e GRD para ser LIBERADO
-            const isFullyLiberated =
-                row.rh === 'OK' &&
-                row.saude === 'OK' &&
-                row.seguranca === 'OK' &&
-                row.grd === 'OK';
+            const liberationDate = getFieldDefensive(row, ['liberacao_ecoordin', 'liberacao', 'data_liberacao']);
+            const isLiberatedByDate = Boolean(liberationDate && String(liberationDate).trim() !== '' && String(liberationDate).trim() !== '-');
 
             const collab: Collaborator = {
                 chapa: chapa,
                 name: rawName || chapa || 'Aguardando Colaborador',
                 role: getFieldDefensive(row, ['função', 'cargo', 'role']) || 'Sem Função',
-                status: isFullyLiberated ? 'LIBERADO' : 'PENDENTE',
+                status: isLiberatedByDate ? 'LIBERADO' : 'PENDENTE',
                 area: getFieldDefensive(row, ['area', 'setor', 'equipe']) || 'Sem Área',
                 admissionDate: getFieldDefensive(row, ['data_admissao', 'admissao']),
                 rh: row.rh || 'PENDENTE',
                 saude: row.saude || 'PENDENTE',
                 seguranca: row.seguranca || 'PENDENTE',
                 grd: row.grd || 'PENDENTE',
-                liberationDate: getFieldDefensive(row, ['liberacao_ecoordin', 'liberacao']),
+                liberationDate: liberationDate,
                 rhFinishedAt: row.rh_finished_at,
                 saudeFinishedAt: row.saude_finished_at,
                 segurancaFinishedAt: row.seguranca_finished_at,

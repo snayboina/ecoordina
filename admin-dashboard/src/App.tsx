@@ -55,8 +55,8 @@ const parseFlexibleDate = (d?: string) => {
 };
 
 const getEffectiveStatus = (c: Collaborator) => {
-    if (c.grd && c.grd.trim().toUpperCase() === 'OK') return 'LIBERADO';
-    return c.status;
+    if (c.liberationDate && String(c.liberationDate).trim() !== '' && String(c.liberationDate).trim() !== '-') return 'LIBERADO';
+    return 'PENDENTE';
 };
 
 const SECTOR_COLORS: Record<string, { bg: string, text: string, border: string }> = {
@@ -429,7 +429,7 @@ const App: React.FC = () => {
 
                     <div className="flex-1" />
 
-                    {activeTab === 'functions' && (
+                    {(activeTab === 'functions' || activeTab === 'overview') && (
                         <div className="flex items-center gap-3">
                             <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-2xl border border-slate-100 shadow-inner flex-nowrap">
                                 <div className="flex items-center gap-3 px-1">
@@ -488,7 +488,7 @@ const App: React.FC = () => {
                                             <div className="flex items-baseline gap-4 mb-2">
                                                 <h1 className="text-5xl font-black tracking-tighter text-slate-900">Visão Geral</h1>
                                                 <span className="text-sm font-bold text-slate-400 uppercase tracking-widest bg-slate-100 px-3 py-1 rounded-full">
-                                                    Janeiro 2026 e Fevereiro 2026
+                                                    {startDate && endDate ? `${dayjs(startDate).format('DD/MM/YYYY')} à ${dayjs(endDate).format('DD/MM/YYYY')}` : 'Todos os períodos'}
                                                 </span>
                                             </div>
                                             <div className="flex items-center gap-3">

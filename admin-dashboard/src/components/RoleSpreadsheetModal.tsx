@@ -16,8 +16,8 @@ interface RoleSpreadsheetModalProps {
 
 const RoleSpreadsheetModal: React.FC<RoleSpreadsheetModalProps> = ({ isOpen, onClose, roleName, collaborators }) => {
     const getEffectiveStatus = (c: Collaborator) => {
-        if (c.grd && c.grd.trim().toUpperCase() === 'OK') return 'LIBERADO';
-        return c.status;
+        if (c.liberationDate && String(c.liberationDate).trim() !== '' && String(c.liberationDate).trim() !== '-') return 'LIBERADO';
+        return 'PENDENTE';
     };
 
     const sortedCollabs = [...collaborators].sort((a, b) => {
