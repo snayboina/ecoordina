@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Users, Search } from 'lucide-react';
 import type { Collaborator } from '../types';
 import dayjs from 'dayjs';
+import { parseFlexibleDate } from '../App';
 import CollaboratorModal from './CollaboratorModal';
 
 interface FunctionsViewProps {
@@ -44,11 +45,11 @@ const FunctionsView: React.FC<FunctionsViewProps> = ({
     const dateFilteredCollaborators = useMemo(() => {
         return collaborators.filter(c => {
             if (!startDate && !endDate) return true;
-            const admission = c.admissionDate ? dayjs(c.admissionDate) : null;
+            const admission = c.admissionDate ? parseFlexibleDate(c.admissionDate) : null;
             const start = startDate ? dayjs(startDate) : null;
             const end = endDate ? dayjs(endDate) : null;
 
-            if (!admission) return false;
+            if (!admission || !admission.isValid()) return false;
             if (start && admission.isBefore(start, 'day')) return false;
             if (end && admission.isAfter(end, 'day')) return false;
             return true;

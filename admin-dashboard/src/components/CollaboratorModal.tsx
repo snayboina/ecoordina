@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, CheckCircle2, AlertCircle, Shield, FileText, HeartPulse, HardHat, FileCheck } from 'lucide-react';
 import type { Collaborator } from '../types';
 import dayjs from 'dayjs';
+import { parseFlexibleDate } from '../App';
 import 'dayjs/locale/pt-br';
 
 dayjs.locale('pt-br');
@@ -156,9 +157,12 @@ const CollaboratorModal: React.FC<CollaboratorModalProps> = ({ isOpen, onClose, 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                                     <div className="bg-slate-50/50 border border-slate-100 rounded-2xl p-4">
                                         <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Data Admissão</p>
-                                        <p className="text-lg font-black text-slate-700">
-                                            {collaborator.admissionDate ? dayjs(collaborator.admissionDate).format('DD/MM/YYYY') : '-'}
-                                        </p>
+                                         <p className="text-lg font-black text-slate-700">
+                                             {(() => {
+                                                 const p = parseFlexibleDate(collaborator.admissionDate);
+                                                 return p && p.isValid() ? p.format('DD/MM/YYYY') : '-';
+                                             })()}
+                                         </p>
                                     </div>
                                     <div className="bg-slate-50/50 border border-slate-100 rounded-2xl p-4">
                                         <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Liberação E-coordina</p>

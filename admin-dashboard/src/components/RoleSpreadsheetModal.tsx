@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, FileText, CheckCircle2, FileDown, FileSpreadsheet } from 'lucide-react';
 import type { Collaborator } from '../types';
 import dayjs from 'dayjs';
+import { parseFlexibleDate } from '../App';
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -15,6 +16,11 @@ interface RoleSpreadsheetModalProps {
 }
 
 const RoleSpreadsheetModal: React.FC<RoleSpreadsheetModalProps> = ({ isOpen, onClose, roleName, collaborators }) => {
+    const formatAdmissionDate = (d?: string) => {
+        const parsed = parseFlexibleDate(d);
+        return parsed && parsed.isValid() ? parsed.format('DD/MM/YYYY') : '-';
+    };
+
     const getEffectiveStatus = (c: Collaborator) => {
         if (c.liberationDate && String(c.liberationDate).trim() !== '' && String(c.liberationDate).trim() !== '-') return 'LIBERADO';
         return 'PENDENTE';
@@ -31,7 +37,7 @@ const RoleSpreadsheetModal: React.FC<RoleSpreadsheetModalProps> = ({ isOpen, onC
         const data = sortedCollabs.map(c => ({
             'CHAPA': c.chapa,
             'NOME': c.name,
-            'ADMISSÃO': c.admissionDate ? dayjs(c.admissionDate).format('DD/MM/YYYY') : '-',
+            'ADMISSÃO': formatAdmissionDate(c.admissionDate),
             'STATUS': getEffectiveStatus(c),
             'RH': c.rh || '-',
             'SAÚDE': c.saude || '-',
@@ -59,7 +65,7 @@ const RoleSpreadsheetModal: React.FC<RoleSpreadsheetModalProps> = ({ isOpen, onC
         const tableData = sortedCollabs.map(c => [
             c.chapa,
             c.name,
-            c.admissionDate ? dayjs(c.admissionDate).format('DD/MM/YYYY') : '-',
+            formatAdmissionDate(c.admissionDate),
             getEffectiveStatus(c),
             c.rh || '-',
             c.saude || '-',
@@ -177,7 +183,7 @@ const RoleSpreadsheetModal: React.FC<RoleSpreadsheetModalProps> = ({ isOpen, onC
                                                 <td className="py-3 px-4 text-xs font-black text-slate-400 border border-slate-100">#{c.chapa}</td>
                                                 <td className="py-3 px-4 text-xs font-black text-slate-700 border border-slate-100 group-hover:text-brand-primary transition-colors">{c.name}</td>
                                                 <td className="py-3 px-4 text-xs font-bold text-slate-500 text-center border border-slate-100">
-                                                    {c.admissionDate ? dayjs(c.admissionDate).format('DD/MM/YYYY') : '-'}
+                                                    {formatAdmissionDate(c.admissionDate)}
                                                 </td>
                                                 <td className="py-3 px-4 border border-slate-100">
                                                     <div className="flex justify-center">

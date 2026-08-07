@@ -41,11 +41,18 @@ import {
     LabelList
 } from 'recharts';
 
-const parseFlexibleDate = (d?: string) => {
+export const parseFlexibleDate = (d?: string) => {
     if (!d) return null;
     const str = String(d).trim().split('T')[0].split(' ')[0];
     if (!str) return null;
-    const formats = ['YYYY-MM-DD', 'DD/MM/YYYY', 'DD/MM/YY', 'D/M/YYYY', 'YYYY/MM/DD'];
+
+    // Se já está no formato ISO YYYY-MM-DD
+    if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+        const m = dayjs(str, 'YYYY-MM-DD', true);
+        if (m.isValid()) return m;
+    }
+
+    const formats = ['DD/MM/YYYY', 'DD-MM-YYYY', 'DD/MM/YY', 'D/M/YYYY', 'YYYY-MM-DD', 'YYYY/MM/DD'];
     for (const f of formats) {
         const m = dayjs(str, f, true);
         if (m.isValid()) return m;
@@ -92,8 +99,28 @@ const App: React.FC = () => {
     const [selectedRole, setSelectedRole] = useState<string | null>(null);
 
     const getMaxAdmissionDate2026 = (collabs: Collaborator[]): string => {
+        if (!collabs || collabs.length === 0) return '2026-12-31';
+
+        // 1. Identifica a data da última atualização (último lote enviado da planilha)
+        const latestUpdateMs = collabs.reduce((max, c) => {
+            if (!c.updatedAt) return max;
+            const t = dayjs(c.updatedAt).valueOf();
+            return t > max ? t : max;
+        }, 0);
+
+        // 2. Filtra colaboradores pertencentes ao lote mais recente (janela de 2h da última atualização)
+        let targetCollabs = collabs;
+        if (latestUpdateMs > 0) {
+            const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
+            const batchCollabs = collabs.filter(c => c.updatedAt && (latestUpdateMs - dayjs(c.updatedAt).valueOf()) <= TWO_HOURS_MS);
+            if (batchCollabs.length > 0) {
+                targetCollabs = batchCollabs;
+            }
+        }
+
+        // 3. Encontra a maior data de admissão no ano de 2026 do lote da planilha
         let maxDate2026: any = null;
-        collabs.forEach(c => {
+        targetCollabs.forEach(c => {
             if (c.admissionDate) {
                 const parsed = parseFlexibleDate(c.admissionDate);
                 if (parsed && parsed.isValid() && parsed.year() === 2026) {
@@ -103,7 +130,22 @@ const App: React.FC = () => {
                 }
             }
         });
-        return maxDate2026 ? maxDate2026.format('YYYY-MM-DD') : '2026-12-31';
+
+        // Se encontrou a maior data no lote, usa ela; caso contrário faz busca geral nos colaboradores
+        if (!maxDate2026 && targetCollabs !== collabs) {
+            collabs.forEach(c => {
+                if (c.admissionDate) {
+                    const parsed = parseFlexibleDate(c.admissionDate);
+                    if (parsed && parsed.isValid() && parsed.year() === 2026) {
+                        if (!maxDate2026 || parsed.isAfter(maxDate2026)) {
+                            maxDate2026 = parsed;
+                        }
+                    }
+                }
+            });
+        }
+
+        return maxDate2026 ? (maxDate2026 as dayjs.Dayjs).format('YYYY-MM-DD') : '2026-12-31';
     };
     const [isSpreadsheetOpen, setIsSpreadsheetOpen] = useState(false);
 
